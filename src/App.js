@@ -40,6 +40,7 @@ function App() {
     return hash || 'home';
   });
 
+
   // Listen for hash changes (e.g. after OAuth redirect or browser back/forward)
   useEffect(() => {
     const onHash = () => {
@@ -49,6 +50,22 @@ function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  React.useEffect(() => {
+  const sendPageView = () => {
+    if (window.gtag) {
+      window.gtag('event', 'page_view', {
+        page_path: window.location.hash || '#/home',
+        page_location: window.location.href,
+        page_title: document.title,
+      });
+    }
+  };
+  sendPageView();
+  window.addEventListener('hashchange', sendPageView);
+  return () => window.removeEventListener('hashchange', sendPageView);
+}, []);
+
   const [selectedLeague, setSelectedLeague] = useState(null);
   const [navParams, setNavParams]           = useState({});
 
